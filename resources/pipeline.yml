@@ -1,0 +1,13 @@
+resources:
+  pipelines:
+    coffee_pipeline:
+      name: coffee_pipeline
+      serverless: true
+      continuous: false # false = triggered: process what is waiting, then stop
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      libraries:
+        - glob:
+            include: ../pipeline/**
+      configuration:
+        coffee.landing: /Volumes/${var.catalog}/${var.schema}/landing

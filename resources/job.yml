@@ -1,0 +1,55 @@
+resources:
+  jobs:
+    coffee_job:
+      name: coffee_job
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: max_dropped_percent
+          default: "10"
+      # Runs when a new order file lands. The dev target deploys it paused.
+      trigger:
+        file_arrival:
+          url: /Volumes/${var.catalog}/${var.schema}/landing/orders/
+      tasks:
+        - task_key: refresh_pipeline
+          max_retries: 1
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.coffee_pipeline.id}
+
+        - task_key: check_quality
+          depends_on:
+            - task_key: refresh_pipeline
+          notebook_task:
+            notebook_path: ../notebooks/04a_check_quality.py
+
+        - task_key: quality_passed
+          depends_on:
+            - task_key: check_quality
+          condition_task:
+            op: EQUAL_TO
+            left: "{{tasks.check_quality.values.passed}}"
+            right: "true"
+
+        - task_key: city_reports
+          depends_on:
+            - task_key: quality_passed
+              outcome: "true"
+          for_each_task:
+            inputs: '["London", "Paris", "Berlin"]'
+            concurrency: 2
+            task:
+              task_key: city_report
+              notebook_task:
+                notebook_path: ../notebooks/04b_city_report.py
+                base_parameters:
+                  city: "{{input}}"
+
+        - task_key: quality_failed
+          depends_on:
+            - task_key: quality_passed
+              outcome: "false"
+          notebook_task:
+            notebook_path: ../notebooks/04c_quality_failed.py
