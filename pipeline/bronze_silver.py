@@ -50,7 +50,7 @@ def silver_orders():
 # "expect" only warns: the row is kept and counted. "expect_or_fail" would stop the update.
 @dp.table(comment="One row per product in an order")
 @dp.expect_or_drop("positive_quantity", "qty > 0")
-@dp.expect("sensible_price", "unit_price BETWEEN 0 AND 100")
+@dp.expect("sensible_price", "unit_price BETWEEN 0 AND 50")
 def silver_order_items():
     return (
         spark.readStream.table("silver_orders")

@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # Step 0: Setup and data
 # MAGIC **Concept:** Unity Catalog's three levels, `catalog.schema.object`, and volumes.
